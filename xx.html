@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SPEEDYMART - Demo</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:#f5f7fa;color:#222}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 36px;background:white;box-shadow:0 1px 0 rgba(0,0,0,0.06);position:sticky;top:0;z-index:20}
+.brand{font-weight:800;color:#0277bd;font-size:26px}
+.search{flex:1;max-width:480px;margin:0 18px}
+.search input{width:100%;padding:10px 14px;border-radius:6px;border:1px solid #e0e6ee}
+.right-controls{display:flex;align-items:center;gap:12px}
+.lang-select select{padding:8px;border-radius:6px;border:1px solid #ddd;cursor:pointer}
+.btn{display:inline-block;padding:8px 14px;border-radius:8px;background:#2f8cff;color:white;border:0;cursor:pointer}
+.btn.small{padding:6px 10px;font-size:14px}
+.cart-btn{position:relative;cursor:pointer}
+.cart-badge{position:absolute;top:-6px;right:-8px;background:#ff3b30;color:white;border-radius:50%;padding:2px 6px;font-size:12px}
+main{padding:26px 36px}
+.hero{background:linear-gradient(90deg,#2fa6ff,#18b68b);color:white;padding:50px;border-radius:8px;text-align:center}
+.hero h1{margin:0;font-size:36px}
+.cards{display:flex;gap:18px;margin-top:18px}
+.feat{background:white;padding:22px;border-radius:10px;flex:1;box-shadow:0 6px 18px rgba(10,25,50,0.05)}
+h2.section-title{margin:36px 0 12px 0;color:#222}
+.products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product-card{background:white;border-radius:12px;padding:16px;text-align:center;box-shadow:0 6px 18px rgba(10,25,50,0.04)}
+.product-card img{max-width:100%;height:160px;object-fit:contain;margin-bottom:8px}
+.product-title{font-weight:700;margin:8px 0}
+.product-price{color:#555;margin-bottom:10px}
+footer{padding:18px;text-align:center;color:#666;margin-top:28px;background:#eceff3}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:50}
+.panel{background:white;padding:18px;border-radius:8px;min-width:320px;max-width:720px;max-height:90vh;overflow:auto}
+label{display:block;margin:10px 0 6px;font-weight:600}
+input[type="text"],textarea,select,input[type="password"]{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd}
+.profile-menu{position:relative;display:flex;align-items:center;gap:6px}
+.profile-dots{cursor:pointer;font-size:20px;padding:4px 8px}
+.profile-username{margin:0;font-weight:600;color:#0277bd}
+.dropdown{display:none;position:absolute;right:0;top:100%;background:white;border:1px solid #ccc;border-radius:6px;min-width:120px;z-index:100}
+.dropdown button{width:100%;padding:8px;border:0;background:none;text-align:left;cursor:pointer}
+.dropdown button:hover{background:#f0f0f0}
+@media(max-width:1000px){.products-grid{grid-template-columns:repeat(2,1fr)}.cards{flex-direction:column}}
+@media(max-width:640px){.products-grid{grid-template-columns:repeat(1,1fr)}.search{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SPEEDYMART</div>
+  <div class="search"><input id="searchInput" placeholder="Search products..." /></div>
+  <div class="right-controls">
+    <div class="lang-select">
+      <select id="langSelect">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="te">తెలుగు</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+    <div id="cartBtn" class="cart-btn">🛒 <span id="cartBadge" class="cart-badge" style="display:none">0</span></div>
+    <button id="ordersBtn" class="btn small">Orders</button>
+    <button id="loginBtn" class="btn small">Login</button>
+    <div id="profileMenu" class="profile-menu" style="display:none">
+      <span id="profileUsername" class="profile-username"></span>
+      <div id="profileDots" class="profile-dots">⋮</div>
+      <div id="dropdownMenu" class="dropdown">
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1 id="heroTitle">Fast Delivery, Anywhere!</h1>
+    <p id="heroSub">We deliver to even the most remote places quickly.</p>
+    <div style="margin-top:14px"><button id="shopNowBtn" class="btn">Shop Now</button></div>
+  </section>
+  <div class="cards" style="margin-top:22px">
+    <div class="feat"><h3 id="feat1Title">Super Fast Delivery</h3><p id="feat1Sub">Quick shipping service</p></div>
+    <div class="feat"><h3 id="feat2Title">Delivery in Remote Areas</h3><p id="feat2Sub">We reach every corner</p></div>
+    <div class="feat"><h3 id="feat3Title">Available in Multiple Languages</h3><p id="feat3Sub">Switch easily</p></div>
+  </div>
+  <h2 class="section-title" id="productsHeading">Products</h2>
+  <div class="products-grid" id="productsGrid"></div>
+  <footer>© <span id="yearSpan"></span> SPEEDYMART. All rights reserved.</footer>
+</main>
+<div id="overlay" class="overlay"><div id="panel" class="panel"></div></div>
+
+<script>
+const translations = { 
+en:{heroTitle:"Fast Delivery, Anywhere!",heroSub:"We deliver to even the most remote places quickly.",feat1Title:"Super Fast Delivery",feat1Sub:"Quick shipping service",feat2Title:"Delivery in Remote Areas",feat2Sub:"We reach every corner",feat3Title:"Available in Multiple Languages",feat3Sub:"Switch easily",productsHeading:"Products",addToCart:"Add to Cart",pricePrefix:"₹",shopNow:"Shop Now",searchPlaceholder:"Search products...",noProducts:"No products found.",cartTitle:"Your Cart",placeOrder:"Place Order",emptyCart:"Your cart is empty.",addressLabel:"Address",pincodeLabel:"Pincode",doPayment:"Do Payment",paymentTitle:"Payment Method",payButton:"Pay",orderPlaced:"🎉 Congratulations! Your order placed successfully.",ordersPageTitle:"Orders"},
+ta:{heroTitle:"விரைவு டெலிவரி, எங்கும்!",heroSub:"மிகவும் தள்ளுபடி பகுதிகளுக்கும் நாங்கள் விரைவாகக் கொண்டு செல்கிறோம்.",feat1Title:"எளிதில் விரைவு டெலிவு",feat1Sub:"மின்முனை ஷிப்பிங் சேவை",feat2Title:"தள்ளுபடி பகுதிகளில் டெலிவரி",feat2Sub:"எல்லா மூலைகளுக்கும் நாங்கள் தொடுதோம்",feat3Title:"பல மொழிகளில் கிடைக்கும்",feat3Sub:"எளிதாக மாறுங்கள்",productsHeading:"பொருட்கள்",addToCart:"கார்டு சேர்க்க",pricePrefix:"₹",shopNow:"இப்போதே கடை",searchPlaceholder:"பொருட்களை தேடு...",noProducts:"பொருட்கள் இல்லை.",cartTitle:"உங்கள் கார்ட்",placeOrder:"ஆர்டர் செய்யவும்",emptyCart:"உங்கள் கார்ட் காலியாக உள்ளது.",addressLabel:"முகவரி",pincodeLabel:"பின்கோடு",doPayment:"பணம் செய்யவும்",paymentTitle:"பணம் முறை",payButton:"செலுத்து",orderPlaced:"🎉 வாழ்த்துகள்! உங்கள் ஆர்டர் வெற்றிகரமாக இடப்பட்டது.",ordersPageTitle:"ஆர்டர்கள்"},
+te:{heroTitle:"త్వరిత డెలివరీ, ఎక్కడైనా!",heroSub:"అత్యంత దూర ప్రాంతాలకూ మేము త్వరగా సరఫరా చేస్తాము.",feat1Title:"అత్యంత వేగవంతమైన డెలివరీ",feat1Sub:"త్వరిత షిప్పింగ్ సేవ",feat2Title:"దూర ప్రాంతాల్లో డెలివరీ",feat2Sub:"ప్రతి మూలకు చేరుకుంటాం",feat3Title:"అనేక భాషల్లో అందుబాటులో ఉంది",feat3Sub:"సులభంగా మార్చుకోండి",productsHeading:"ఉత్పత్తులు",addToCart:"కార్ట్‌లో జోడించు",pricePrefix:"₹",shopNow:"ఇప్పుడే కొనండి",searchPlaceholder:"ఉత్పత్తులు శోధించండి...",noProducts:"ఉత్పత్తులు కనబడలేదు.",cartTitle:"మీ కార్ట్",placeOrder:"ఆర్డర్ చేయండి",emptyCart:"మీ కార్ట్ ఖాళీగా ఉంది.",addressLabel:"చిరునామా",pincodeLabel:"పిన్ కోడ్",doPayment:"చెల్లింపు చేయండి",paymentTitle:"చెల్లింపు పద్ధతి",payButton:"చెల్లించు",orderPlaced:"🎉 అభినందనలు! మీ ఆర్డర్ విజయవంతంగా పెట్టబడింది.",ordersPageTitle:"ఆర్డర్లు"},
+hi:{heroTitle:"तेज़ डिलीवरी, कहीं भी!",heroSub:"हम सबसे दूरस्थ स्थानों पर भी जल्दी डिलीवरी करते हैं।",feat1Title:"सुपर फास्ट डिलीवरी",feat1Sub:"तेज़ शिपिंग सेवा",feat2Title:"दूरदराज़ क्षेत्रों में डिलीवरी",feat2Sub:"हम हर कोने तक पहुँचते हैं",feat3Title:"कई भाषाओं में उपलब्ध",feat3Sub:"आसानी से बदलें",productsHeading:"उत्पाद",addToCart:"कार्ट में जोड़ें",pricePrefix:"₹",shopNow:"अभी खरीदें",searchPlaceholder:"उत्पाद खोजें...",noProducts:"कोई उत्पाद नहीं मिला।",cartTitle:"आपकी कार्ट",placeOrder:"आर्डर करें",emptyCart:"आपकी कार्ट खाली है।",addressLabel:"पता",pincodeLabel:"पिनकोड",doPayment:"भुगतान करें",paymentTitle:"भुगतान विधि",payButton:"भुगतान करें",orderPlaced:"🎉 बधाई हो! आपका ऑर्डर सफलतापूर्वक दिया गया।",ordersPageTitle:"ऑर्डर्स"} 
+};
+
+const products=[
+{id:"p1",title:{en:"Samsung Galaxy S25 Ultra",ta:"சாம்சங் கேலக்ஸி S25 அல்ட்ரா",te:"సామ్‌సంగ్ గెలాక్సీ S25 అల్ట్రా",hi:"सैमसंग गैलेक्सी S25 अल्ट्रा"},price:99999,img:"mobile.avif"},
+{id:"p2",title:{en:"Cable Wire",ta:"கேபிள் வயர்",te:"కేబుల్ వైర్",hi:"केबल वायर"},price:200,img:"cable.webp"},
+{id:"p3",title:{en:"Headsets",ta:"ஹெட்செட்கள்",te:"హెడ్‌సెట్‌లు",hi:"हेडसेट्स"},price:1999,img:"headsets.jpeg"},
+{id:"p4",title:{en:"Earphones",ta:"காது போன்கள்",te:"ఇయర్‌ఫోన్లు",hi:"ईयरफ़ोन"},price:399,img:"earbuds.webp"}
+];
+
+const DELIVERY_CHARGE = 40;
+const state={lang:localStorage.getItem("speedymart_lang")||"en",cart:[],orders:[],user:null};
+const elements={
+  heroTitle:document.getElementById("heroTitle"),heroSub:document.getElementById("heroSub"),
+  feat1Title:document.getElementById("feat1Title"),feat1Sub:document.getElementById("feat1Sub"),
+  feat2Title:document.getElementById("feat2Title"),feat2Sub:document.getElementById("feat2Sub"),
+  feat3Title:document.getElementById("feat3Title"),feat3Sub:document.getElementById("feat3Sub"),
+  productsHeading:document.getElementById("productsHeading"),cartBadge:document.getElementById("cartBadge"),
+  cartBtn:document.getElementById("cartBtn"),langSelect:document.getElementById("langSelect"),
+  overlay:document.getElementById("overlay"),panel:document.getElementById("panel"),yearSpan:document.getElementById("yearSpan"),
+  searchInput:document.getElementById("searchInput"),shopNowBtn:document.getElementById("shopNowBtn"),
+  productsGrid:document.getElementById("productsGrid"),ordersBtn:document.getElementById("ordersBtn"),
+  loginBtn:document.getElementById("loginBtn"),profileMenu:document.getElementById("profileMenu"),
+  profileDots:document.getElementById("profileDots"),dropdownMenu:document.getElementById("dropdownMenu"),
+  logoutBtn:document.getElementById("logoutBtn"),profileUsername:document.getElementById("profileUsername")
+};
+elements.yearSpan.textContent=new Date().getFullYear();
+
+function saveUserData(){if(state.user){localStorage.setItem("user_"+state.user+"_cart",JSON.stringify(state.cart));localStorage.setItem("user_"+state.user+"_orders",JSON.stringify(state.orders));}}
+function loadUserData(username){state.cart=JSON.parse(localStorage.getItem("user_"+username+"_cart")||"[]");state.orders=JSON.parse(localStorage.getItem("user_"+username+"_orders")||"[]");updateCartBadge();}
+
+function applyTranslations(){const t=translations[state.lang];
+  elements.heroTitle.textContent=t.heroTitle;elements.heroSub.textContent=t.heroSub;
+  elements.feat1Title.textContent=t.feat1Title;elements.feat1Sub.textContent=t.feat1Sub;
+  elements.feat2Title.textContent=t.feat2Title;elements.feat2Sub.textContent=t.feat2Sub;
+  elements.feat3Title.textContent=t.feat3Title;elements.feat3Sub.textContent=t.feat3Sub;
+  elements.productsHeading.textContent=t.productsHeading;
+  elements.searchInput.placeholder=t.searchPlaceholder;
+  elements.shopNowBtn.textContent=t.shopNow;
+  renderProducts();updateCartBadge();
+}
+
+function renderProducts(){
+  const grid=elements.productsGrid;grid.innerHTML="";
+  const searchQuery=elements.searchInput.value.toLowerCase().trim();let matched=false;
+  products.forEach(p=>{
+    const title=p.title[state.lang]||p.title.en;
+    if(title.toLowerCase().includes(searchQuery)){
+      matched=true;
+      const card=document.createElement("div");card.className="product-card";
+      card.innerHTML=`<img src="${p.img}"><div class="product-title">${title}</div><div class="product-price">${translations[state.lang].pricePrefix}${p.price}</div><button class="btn add-to-cart">${translations[state.lang].addToCart}</button>`;
+      card.querySelector(".add-to-cart").onclick=()=>addToCart(p);grid.appendChild(card);
+    }});
+  if(!matched){const div=document.createElement("div");div.style.gridColumn="1/-1";div.style.textAlign="center";div.style.color="#888";div.style.padding="20px";div.textContent=translations[state.lang].noProducts;grid.appendChild(div);}
+}
+
+function addToCart(product){state.cart.push(product);saveUserData();updateCartBadge();}
+function updateCartBadge(){const count=state.cart.length; elements.cartBadge.style.display = count>0 ? "inline-block" : "none"; elements.cartBadge.textContent = count;}
+
+function openCartPanel(){const t=translations[state.lang];elements.panel.innerHTML=`<h2>${t.cartTitle}</h2>`;if(state.cart.length===0){elements.panel.innerHTML+=`<p>${t.emptyCart}</p>`;}else{let total=0;const list=document.createElement("div");state.cart.forEach(item=>{total+=item.price;const div=document.createElement("div");div.style.display="flex";div.style.justifyContent="space-between";div.style.padding="6px 0";div.innerHTML=`<span>${item.title[state.lang]||item.title.en}</span><span>${t.pricePrefix}${item.price}</span>`;list.appendChild(div);});elements.panel.appendChild(list);const deliveryDiv=document.createElement("div");deliveryDiv.style.marginTop="8px";deliveryDiv.style.fontWeight="600";deliveryDiv.textContent=`Delivery Charge: ${t.pricePrefix}${DELIVERY_CHARGE}`;elements.panel.appendChild(deliveryDiv);const totalDiv=document.createElement("div");totalDiv.style.marginTop="10px";totalDiv.style.fontWeight="700";totalDiv.textContent=`Total: ${t.pricePrefix}${total + DELIVERY_CHARGE}`;elements.panel.appendChild(totalDiv);const btn=document.createElement("button");btn.className="btn";btn.style.marginTop="14px";btn.textContent=t.placeOrder;btn.onclick=openAddressPanel;elements.panel.appendChild(btn);}elements.overlay.style.display="flex";}
+
+function openAddressPanel(){const t=translations[state.lang];elements.panel.innerHTML=`<h2>${t.cartTitle}</h2><label>${t.addressLabel}</label><input id="orderAddress" type="text"><label>${t.pincodeLabel}</label><input id="orderPincode" type="text"><div style="margin-top:14px;text-align:right"><button id="doPaymentBtn" class="btn">${t.doPayment}</button></div>`;document.getElementById("doPaymentBtn").onclick=()=>{const address=document.getElementById("orderAddress").value.trim();const pincode=document.getElementById("orderPincode").value.trim();if(!address||!pincode){alert("Please enter address and pincode.");return;}openPaymentPanel(address,pincode);};}
+
+function openPaymentPanel(address,pincode){const t=translations[state.lang];elements.panel.innerHTML=`<h2>${t.paymentTitle}</h2><label>Select Payment Method:</label><select id="paymentMethod"><option value="card">Credit/Debit Card</option><option value="upi">UPI</option><option value="cod">Cash on Delivery</option></select><div style="margin-top:14px;text-align:right"><button id="payBtn" class="btn">${t.payButton}</button></div>`;document.getElementById("payBtn").onclick=()=>{const t=translations[state.lang];elements.panel.innerHTML=`<h2>${t.orderPlaced}</h2>`;const tomorrow = new Date();tomorrow.setDate(tomorrow.getDate()+1);const deliveryDate = tomorrow.toISOString().split("T")[0];state.cart.forEach(item=>{state.orders.push({title:item.title[state.lang]||item.title.en,delivery:deliveryDate});});state.cart=[];saveUserData();updateCartBadge();};}
+
+function openOrdersPage(){const t=translations[state.lang];elements.panel.innerHTML=`<h2>${t.ordersPageTitle}</h2>`;if(state.orders.length===0){elements.panel.innerHTML+=`<p>No orders yet.</p>`;}else{const list=document.createElement("div");state.orders.forEach(order=>{const div=document.createElement("div");div.style.display="flex";div.style.justifyContent="space-between";div.style.padding="6px 0";div.innerHTML=`<span>${order.title}</span><span>Delivery: ${order.delivery}</span>`;list.appendChild(div);});elements.panel.appendChild(list);}elements.overlay.style.display="flex";}
+
+function openLoginPanel(){elements.panel.innerHTML=`<h2>Login</h2><label>Username</label><input id="loginUsername" type="text"><label>Password</label><input id="loginPassword" type="password"><div style="margin-top:14px;text-align:right"><button id="doLoginBtn" class="btn">Login</button></div>`;document.getElementById("doLoginBtn").onclick=()=>{const u=document.getElementById("loginUsername").value.trim();const p=document.getElementById("loginPassword").value.trim();if((u==="surya"&&p==="12345")||(u==="suhail"&&p==="67890")){state.user=u;loadUserData(u);elements.loginBtn.style.display="none";elements.profileMenu.style.display="flex";elements.profileUsername.textContent=u;elements.overlay.style.display="none";}else{alert("Invalid credentials");}};elements.overlay.style.display="flex";}
+
+elements.langSelect.onchange=()=>{state.lang=elements.langSelect.value;localStorage.setItem("speedymart_lang",state.lang);applyTranslations();}
+elements.searchInput.addEventListener("input",renderProducts);
+elements.cartBtn.onclick=openCartPanel;
+elements.ordersBtn.onclick=openOrdersPage;
+elements.overlay.onclick=e=>{if(e.target===elements.overlay)elements.overlay.style.display="none";};
+elements.loginBtn.onclick=openLoginPanel;
+elements.profileDots.onclick=(e)=>{e.stopPropagation();elements.dropdownMenu.style.display=elements.dropdownMenu.style.display==="block"?"none":"block";};
+elements.logoutBtn.onclick=()=>{saveUserData();state.user=null;state.cart=[];state.orders=[];elements.loginBtn.style.display="inline-block";elements.profileMenu.style.display="none";elements.dropdownMenu.style.display="none";updateCartBadge();};
+document.addEventListener("click",e=>{if(!elements.profileMenu.contains(e.target)){elements.dropdownMenu.style.display="none";}});
+applyTranslations();
+</script>
+</body>
+</html>
